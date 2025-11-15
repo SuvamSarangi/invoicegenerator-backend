@@ -9,8 +9,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -18,7 +20,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/invoice")
-@CrossOrigin("*")
+@CrossOrigin(origins = "http://localhost:5173")
 public class InvoiceController {
 
     @Autowired
@@ -34,14 +36,17 @@ public class InvoiceController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Invoice>> featchInvoices(){
-       return ResponseEntity.ok(invoiceService.featchInvoices());
+    public ResponseEntity<List<Invoice>> featchInvoices(Authentication authentication){
+       return ResponseEntity.ok(invoiceService.featchInvoices(authentication.getName()));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteInvoice(@PathVariable("id") String invoiceId){
-      invoiceService.deleteInvoice(invoiceId);
-      return ResponseEntity.noContent().build();
+    public ResponseEntity<Void> deleteInvoice(@PathVariable("id") String invoiceId,Authentication authentication){
+      if (authentication.getName() != null){
+          invoiceService.deleteInvoice(invoiceId,authentication.getName());
+          return ResponseEntity.noContent().build();
+      }
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN,"User does not have permission to access this resource");
     }
 
     @PostMapping("/sendinvoice")

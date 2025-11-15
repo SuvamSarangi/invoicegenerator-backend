@@ -5,6 +5,7 @@ import com.invoicegeneratorapi.repository.InvoiceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.CrossOrigin;
 
 import java.util.List;
 import java.util.Optional;
@@ -28,13 +29,13 @@ public class InvoiceService {
     }
 
     //fetch all invoice
-    public List<Invoice> featchInvoices(){
-        return invoiceRepo.findAll();
+    public List<Invoice> featchInvoices(String clerkId){
+        return invoiceRepo.findByClerkId(clerkId);
     }
 
     //delete the invoice
-    public void deleteInvoice(String id){
-        Invoice findInvoice = invoiceRepo.findById(id).orElseThrow(()-> new RuntimeException("invoice not found"+id));
+    public void deleteInvoice(String id,String clerkId){
+        Invoice findInvoice = invoiceRepo.findByClerkIdAndId(id,clerkId).orElseThrow(()-> new RuntimeException("invoice not found"+id));
         invoiceRepo.delete(findInvoice);
     }
 
